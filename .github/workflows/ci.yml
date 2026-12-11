@@ -1,0 +1,159 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# PLAN.md §3.7: read-only by default; no secrets in CI; never pull_request_target.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  android:
+    name: Android (lint, unit, Roborazzi, APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-37.2 build-tools;37.0.0 platform-tools"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Robolectric's large SDK jars are rate-limited per IP on Maven Central: keep them cached.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Lint
+        run: ./gradlew lint --stacktrace
+      - name: Unit tests + Roborazzi verify
+        run: |
+          if git ls-files --error-unmatch '*/src/test/screenshots/*.png' >/dev/null 2>&1; then
+            ./gradlew testDebugUnitTest verifyRoborazziDebug --stacktrace
+          else
+            echo "::warning::No committed Roborazzi baselines yet: recording them for review instead of verifying."
+            ./gradlew testDebugUnitTest recordRoborazziDebug --stacktrace
+          fi
+      - name: Record new screenshots after a diff (for review)
+        if: failure()
+        run: ./gradlew recordRoborazziDebug --stacktrace
+      - name: Debug APK
+        run: ./gradlew assembleDebug
+      - name: Upload Roborazzi diff
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: roborazzi-diff
+          path: |
+            android/**/build/outputs/roborazzi/
+            android/**/build/test-results/roborazzi/
+          if-no-files-found: ignore
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: android/**/src/test/screenshots/*.png
+          if-no-files-found: ignore
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-reports
+          path: |
+            android/**/build/reports/
+          if-no-files-found: ignore
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scydebox-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+
+  dotnet-linux:
+    name: .NET cross-platform
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: agent/global.json
+      - run: dotnet build Scydebox.CrossPlatform.slnf -c Release
+      - run: dotnet test --solution Scydebox.CrossPlatform.slnf -c Release --no-build
+      - name: Windows projects compile
+        run: dotnet build Scydebox.sln -c Release -p:EnableWindowsTargeting=true
+
+  dotnet-windows:
+    name: .NET Windows (full solution)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: agent/global.json
+      - run: dotnet build Scydebox.sln -c Release
+      # No GPU, audio device or media session is assumed (CLAUDE.md rule 24).
+      - run: dotnet test --solution Scydebox.sln -c Release --no-build
+
+  emulator:
+    name: Emulator vs DemoHost (placeholder)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Instrumented tests against DemoHost arrive in Phase 1, when AgentLink exists."
+
+  studio:
+    name: Studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Typecheck, test, build
+        run: |
+          if [ -f studio/package.json ]; then
+            echo "::error::studio/ exists: replace this placeholder with pnpm install/test/build"
+            exit 1
+          fi
+          echo "Studio arrives in Phase 3."
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks (pinned checksum)
+        run: |
+          curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+      - name: Scan full history
+        run: ./gitleaks git --redact --verbose --config .gitleaks.toml .
