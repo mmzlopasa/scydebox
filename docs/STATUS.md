@@ -11,7 +11,7 @@
 | 3 | ADR-0001…0004 (+ ADR-0005 compileSdk 37.2) | ✅ |
 | 4 | `proto/scydebox/v1` (envelope, hello, telemetry, actions, layout, media); Wire + Grpc.Tools codegen | ✅ |
 | 5 | Android modules, Hilt, design system, RailNav, StatusStrip + PcSwitcher, components, Showcase (demo data 2×/s), Diagnostics (JankStats) | ✅ |
-| 6 | Roborazzi tests for all components + Showcase + Diagnostics | ✅ written · PNG review from CI |
+| 6 | Roborazzi tests for all components + Showcase + Diagnostics | ✅ 20 baselines reviewed against DESIGN.md and committed; CI runs `verifyRoborazziDebug` |
 | 7 | Agent solution, `.slnf`, Windows placeholders, DemoHost (`ws://:47800/v1/ws`) + 18 tests | ✅ |
 | 8 | `ci.yml`, `edge.yml`, `codeql.yml`, `dependabot.yml`, gitleaks | ✅ |
 | 9 | APK signing from secrets, debug fallback with warning | ✅ |
