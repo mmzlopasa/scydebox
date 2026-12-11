@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package scydebox.v1;
+
+option csharp_namespace = "Scydebox.Protocol.V1";
+option java_package = "scydebox.proto.v1";
+
+// The tablet owns the layout (ADR-0004). Studio reads/writes it through the agent,
+// which only forwards these messages to the tablet.
+message LayoutGet {}
+
+message LayoutSnapshot {
+  uint64 revision = 1;
+  // Opaque, versioned JSON document owned by the tablet.
+  string document_json = 2;
+}
+
+message LayoutPatch {
+  // Optimistic concurrency: rejected if the tablet's revision differs.
+  uint64 base_revision = 1;
+  // RFC 6902 JSON Patch.
+  string json_patch = 2;
+}

@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package scydebox.v1;
+
+option csharp_namespace = "Scydebox.Protocol.V1";
+option java_package = "scydebox.proto.v1";
+
+enum SensorKind {
+  SENSOR_KIND_UNSPECIFIED = 0;
+  SENSOR_KIND_LOAD = 1;        // percent
+  SENSOR_KIND_TEMPERATURE = 2; // °C
+  SENSOR_KIND_POWER = 3;       // W
+  SENSOR_KIND_CLOCK = 4;       // MHz
+  SENSOR_KIND_FAN = 5;         // RPM
+  SENSOR_KIND_DATA = 6;        // bytes
+  SENSOR_KIND_THROUGHPUT = 7;  // bytes/s
+  SENSOR_KIND_FRAMERATE = 8;   // fps
+  SENSOR_KIND_FRAMETIME = 9;   // ms
+}
+
+message Sensor {
+  uint32 id = 1;
+  // Stable key, e.g. "cpu.load.total", "gpu0.temp.edge".
+  string key = 2;
+  string label = 3;
+  SensorKind kind = 4;
+  string unit = 5;
+  float min = 6;
+  float max = 7;
+  // Hardware group, e.g. "cpu", "gpu0", "mem", "net0".
+  string group = 8;
+}
+
+// Sent once after HelloAck and whenever the set of sensors changes.
+message SensorCatalog {
+  repeated Sensor sensors = 1;
+}
+
+message Subscribe {
+  repeated uint32 sensor_ids = 1;
+  // Requested rate; the agent clamps to 1..4 Hz.
+  uint32 rate_hz = 2;
+}
+
+message TelemetryFrame {
+  int64 sampled_at = 1;
+  map<uint32, float> values = 2;
+}

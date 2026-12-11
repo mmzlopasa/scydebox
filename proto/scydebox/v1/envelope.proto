@@ -1,0 +1,66 @@
+// SCYDEBOX protocol v1. This directory is the ONLY source of truth (CLAUDE.md rule 11).
+// Changes are additive only: new field numbers, never reuse or rename. See docs/PROTOCOL.md.
+syntax = "proto3";
+
+package scydebox.v1;
+
+option csharp_namespace = "Scydebox.Protocol.V1";
+option java_package = "scydebox.proto.v1";
+
+import "scydebox/v1/hello.proto";
+import "scydebox/v1/telemetry.proto";
+import "scydebox/v1/actions.proto";
+import "scydebox/v1/layout.proto";
+import "scydebox/v1/media.proto";
+
+// Every WebSocket binary frame is exactly one Envelope.
+message Envelope {
+  // Sender-assigned, monotonically increasing per connection. Replies echo it in reply_to.
+  uint64 id = 1;
+  uint64 reply_to = 2;
+
+  oneof payload {
+    Hello hello = 10;
+    HelloAck hello_ack = 11;
+    Error error = 12;
+    Ping ping = 13;
+    Pong pong = 14;
+
+    SensorCatalog sensor_catalog = 20;
+    Subscribe subscribe = 21;
+    TelemetryFrame telemetry_frame = 22;
+
+    ActionInvoke action_invoke = 30;
+    ActionResult action_result = 31;
+
+    LayoutGet layout_get = 40;
+    LayoutPatch layout_patch = 41;
+    LayoutSnapshot layout_snapshot = 42;
+
+    NowPlaying now_playing = 50;
+    MediaCommand media_command = 51;
+  }
+}
+
+message Error {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    CODE_BAD_REQUEST = 1;
+    CODE_UNAUTHORIZED = 2;
+    CODE_UNSUPPORTED = 3;
+    CODE_INTERNAL = 4;
+    CODE_PROTOCOL_MISMATCH = 5;
+  }
+  Code code = 1;
+  string message = 2;
+}
+
+message Ping {
+  // Sender clock, Unix epoch milliseconds.
+  int64 sent_at = 1;
+}
+
+message Pong {
+  int64 ping_sent_at = 1;
+  int64 received_at = 2;
+}
