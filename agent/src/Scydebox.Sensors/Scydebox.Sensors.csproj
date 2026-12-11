@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>scydebox-sensors</AssemblyName>
+    <RootNamespace>Scydebox.Sensors</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Scydebox.Core\Scydebox.Core.csproj" />
+  </ItemGroup>
+</Project>

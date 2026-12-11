@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Company>SCYDEBOX</Company>
+    <Product>SCYDEBOX</Product>
+    <Copyright>MIT License</Copyright>
+    <!-- CI passes -p:Version=0.0.N; local builds are 0.0.0-dev. -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
+    <!-- The protocol lives only in /proto (CLAUDE.md rule 11). -->
+    <ScydeboxProtoRoot>$(MSBuildThisFileDirectory)..\proto</ScydeboxProtoRoot>
+  </PropertyGroup>
+</Project>

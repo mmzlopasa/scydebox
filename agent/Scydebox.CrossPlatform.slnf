@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "Scydebox.sln",
+    "projects": [
+      "src\\Scydebox.Protocol\\Scydebox.Protocol.csproj",
+      "src\\Scydebox.Core\\Scydebox.Core.csproj",
+      "src\\Scydebox.DemoHost\\Scydebox.DemoHost.csproj",
+      "tests\\Scydebox.Core.Tests\\Scydebox.Core.Tests.csproj"
+    ]
+  }
+}

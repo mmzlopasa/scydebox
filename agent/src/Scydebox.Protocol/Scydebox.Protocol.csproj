@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Scydebox.Protocol</RootNamespace>
+    <!-- Generated code is not ours to lint. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Messages only, generated at build time into obj/ (ADR-0002). -->
+    <Protobuf Include="$(ScydeboxProtoRoot)\scydebox\v1\*.proto" ProtoRoot="$(ScydeboxProtoRoot)" GrpcServices="None" Access="Public" />
+  </ItemGroup>
+</Project>
