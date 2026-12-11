@@ -87,7 +87,7 @@ fun ScydeboxRoot(
                             onToggleReduceMotion = actions.onToggleReduceMotion,
                             onReset = actions.onResetDiagnostics,
                         )
-                        else -> Placeholder(dest)
+                        else -> Placeholder(dest) { actions.onSelect(Destination.Home) }
                     }
                 }
             }
@@ -96,11 +96,14 @@ fun ScydeboxRoot(
 }
 
 @Composable
-private fun Placeholder(dest: Destination) {
+private fun Placeholder(dest: Destination, onOpenHome: () -> Unit) {
     TrackScreen(dest.key)
     EmptyState(
         icon = dest.icon,
-        message = "${dest.label} arrives in Phase ${dest.phase}. Open Home for the design-system showcase.",
+        message = "${dest.label} arrives in Phase ${dest.phase}. Home shows the design-system showcase.",
         modifier = Modifier.fillMaxSize(),
+        actionLabel = "Open Home",
+        actionIcon = Destination.Home.icon,
+        onAction = onOpenHome,
     )
 }

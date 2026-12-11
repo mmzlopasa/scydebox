@@ -58,9 +58,9 @@ fun ShowcaseScreen(frame: State<ShowcaseFrame>, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(ScydeSpacing.gutter),
     ) {
         Row(Modifier.fillMaxWidth().weight(1.1f), horizontalArrangement = Arrangement.spacedBy(ScydeSpacing.gutter)) {
-            EnterIn(0, Modifier.weight(1f).fillMaxHeight()) { ClockPanel(f) }
-            EnterIn(1, Modifier.weight(1.25f).fillMaxHeight()) { VitalsPanel(f) }
-            EnterIn(2, Modifier.weight(1.15f).fillMaxHeight()) { NowPlayingPanel(f) }
+            EnterIn(0, Modifier.weight(1.2f).fillMaxHeight()) { ClockPanel(f) }
+            EnterIn(1, Modifier.weight(1.2f).fillMaxHeight()) { VitalsPanel(f) }
+            EnterIn(2, Modifier.weight(1f).fillMaxHeight()) { NowPlayingPanel(f) }
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(ScydeSpacing.gutter)) {
             EnterIn(3, Modifier.weight(1.6f).fillMaxHeight()) { DeckMiniPanel(f) }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -179,7 +180,8 @@ fun DeckTile(
 
 @Composable
 private fun CornerMark(modifier: Modifier, content: @Composable () -> Unit) {
-    Box(modifier) { content() }
+    // Sits in the tile's padding so it never overlaps the centred icon on short tiles.
+    Box(modifier.offset(x = 6.dp, y = (-6).dp)) { content() }
 }
 
 private fun lerpOver(base: Color, tint: Color, amount: Float): Color =
