@@ -1,0 +1,40 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Secrets: never committed (CLAUDE.md rule 8)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+.env
+.env.*
+local.properties
+secrets.*
+
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/build-logic/.gradle/
+android/build-logic/.kotlin/
+android/**/build/
+android/captures/
+
+# .NET
+agent/**/bin/
+agent/**/obj/
+agent/**/TestResults/
+*.user
+
+# Node / Studio
+node_modules/
+studio/dist/
+agent/src/Scydebox.Agent/wwwroot/
+
+# Release output
+dist/
