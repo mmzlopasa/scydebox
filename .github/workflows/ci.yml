@@ -53,6 +53,21 @@ jobs:
       - name: Record new screenshots after a diff (for review)
         if: failure()
         run: ./gradlew recordRoborazziDebug --stacktrace
+      - name: Print screenshots for headless review
+        # Claude Code reviews PNGs from the job log because artifact storage is not reachable from its sandbox.
+        # Only runs when there is something to review: no baselines yet, or a failed verify.
+        if: always()
+        run: |
+          if git ls-files --error-unmatch '*/src/test/screenshots/*.png' >/dev/null 2>&1 && [ "${{ job.status }}" = "success" ]; then
+            echo "Baselines committed and verify passed: nothing to review."
+            exit 0
+          fi
+          for f in $(find . -path '*/src/test/screenshots/*.png' | sort); do
+            name=$(basename "$f" .png)
+            echo "SHOT-BEGIN $name"
+            base64 -w 3000 "$f" | sed "s/^/SHOT $name /"
+            echo "SHOT-END $name"
+          done
       - name: Debug APK
         run: ./gradlew assembleDebug
       - name: Upload Roborazzi diff
