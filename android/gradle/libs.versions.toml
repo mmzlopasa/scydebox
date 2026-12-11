@@ -1,6 +1,7 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.5.0"
+# CodeQL supports Kotlin < 2.4.30; do not raise past that until CodeQL catches up.
+kotlin = "2.4.21"
 ksp = "2.3.15"
 composeBom = "2026.12.00"
 hilt = "2.61"
@@ -31,7 +32,7 @@ compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-animation = { module = "androidx.compose.animation:animation" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
-# Hilt 2.61 bundles kotlin-metadata-jvm 2.4; Kotlin 2.5 metadata needs the matching reader.
+# Hilt bundles its own kotlin-metadata-jvm; keep the reader in step with the Kotlin compiler.
 kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 wire-runtime = { module = "com.squareup.wire:wire-runtime", version.ref = "wire" }
