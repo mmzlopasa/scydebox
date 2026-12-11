@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package scydebox.v1;
+
+option csharp_namespace = "Scydebox.Protocol.V1";
+option java_package = "scydebox.proto.v1";
+
+// First message on a new connection, sent by both sides.
+message Hello {
+  enum Role {
+    ROLE_UNSPECIFIED = 0;
+    ROLE_TABLET = 1;
+    ROLE_AGENT = 2;
+    ROLE_STUDIO = 3;
+  }
+  Role role = 1;
+  uint32 protocol_min = 2;
+  uint32 protocol_max = 3;
+  // Semantic version of the sending app/agent, e.g. "0.1.0+42".
+  string software_version = 4;
+  // Human-readable device name chosen by the user (never a network hostname in logs).
+  string display_name = 5;
+  // Feature flags the sender supports, e.g. "telemetry", "actions", "media".
+  repeated string capabilities = 6;
+  // Device token issued at pairing (Phase 1). Empty on the DemoHost.
+  string device_token = 7;
+}
+
+// Agent's answer: the negotiated version is max(min_a, min_b) .. min(max_a, max_b).
+message HelloAck {
+  uint32 protocol_version = 1;
+  string agent_id = 2;
+  bool demo = 3;
+}

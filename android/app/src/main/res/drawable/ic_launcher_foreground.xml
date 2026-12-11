@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DESIGN.md §10: thin isometric cube outline, gradient Ion (#4FD8FF) → Plasma (#9C7BFF), on void. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,33 L72.2,43.5 L72.2,64.5 L54,75 L35.8,64.5 L35.8,43.5 Z M35.8,43.5 L54,54 L72.2,43.5 M54,54 L54,75"
+        android:strokeWidth="2.25"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="35.8"
+                android:startY="33"
+                android:endX="72.2"
+                android:endY="75"
+                android:startColor="#FF4FD8FF"
+                android:endColor="#FF9C7BFF" />
+        </aapt:attr>
+    </path>
+</vector>

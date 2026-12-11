@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package scydebox.v1;
+
+option csharp_namespace = "Scydebox.Protocol.V1";
+option java_package = "scydebox.proto.v1";
+
+enum Gesture {
+  GESTURE_UNSPECIFIED = 0;
+  GESTURE_TAP = 1;
+  GESTURE_HOLD = 2;
+  GESTURE_RELEASE = 3;
+  GESTURE_DIAL_ROTATE = 4;
+}
+
+message ActionInvoke {
+  // Portable reference, e.g. "app:Spotify", "hotkey:F13", "media:play_pause".
+  string action_ref = 1;
+  Gesture gesture = 2;
+  // Tablet clock, Unix epoch ms; used for the tap→action budget (PLAN.md §6).
+  int64 sent_at = 3;
+  // Dial delta in detents for GESTURE_DIAL_ROTATE.
+  sint32 delta = 4;
+  map<string, string> args = 5;
+}
+
+message ActionResult {
+  bool ok = 1;
+  string error = 2;
+  // New toggle/live state, if the action has one (e.g. "on", "off", "42 °C").
+  string new_state = 3;
+  int64 done_at = 4;
+  // Echo of ActionInvoke.sent_at.
+  int64 sent_at = 5;
+}

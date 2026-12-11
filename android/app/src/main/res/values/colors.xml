@@ -1,0 +1,4 @@
+<resources>
+    <!-- Mirrors ScydeColors.Void; only for the window before Compose draws. -->
+    <color name="scydebox_void">#FF05060A</color>
+</resources>

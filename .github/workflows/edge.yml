@@ -1,0 +1,130 @@
+name: edge
+
+# Every push to main publishes the rolling "edge" prerelease (PLAN.md §3.1–3.3).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  apk:
+    name: Signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version-name: ${{ steps.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: version
+        name: Version from commit count
+        run: |
+          count=$(git rev-list --count HEAD)
+          echo "code=$count" >> "$GITHUB_OUTPUT"
+          echo "name=0.0.$count-edge+$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-37.2 build-tools;37.0.0 platform-tools"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SCYDEBOX_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signing with the release keystore."
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 is not set: the edge APK is signed with a DEBUG key. Updates will need an uninstall once the release key exists (docs/RELEASING.md)."
+          fi
+      - name: Build release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: >-
+          ./gradlew :app:assembleRelease
+          -Pscydebox.versionCode=${{ steps.version.outputs.code }}
+          -Pscydebox.versionName=${{ steps.version.outputs.name }}
+      - name: Collect
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/scydebox.apk
+          rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: dist/scydebox.apk
+
+  agent:
+    name: Agent zip (win-x64)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: agent/global.json
+      - name: Publish self-contained single file
+        shell: pwsh
+        run: |
+          $count = git rev-list --count HEAD
+          $out = "dist/agent"
+          foreach ($p in @("Scydebox.Agent", "Scydebox.Display")) {
+            dotnet publish "agent/src/$p" -c Release -r win-x64 --self-contained true `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+              -p:Version="0.0.$count" -o $out
+          }
+          Remove-Item "$out/*.pdb" -ErrorAction SilentlyContinue
+          Compress-Archive -Path "$out/*" -DestinationPath "dist/scydebox-agent-win-x64.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent
+          path: dist/scydebox-agent-win-x64.zip
+
+  publish:
+    name: Publish edge prerelease
+    needs: [apk, agent]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum scydebox.apk scydebox-agent-win-x64.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Replace the edge release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.apk.outputs.version-name }}
+        run: |
+          gh release delete edge --yes --cleanup-tag 2>/dev/null || true
+          gh release create edge dist/scydebox.apk dist/scydebox-agent-win-x64.zip dist/SHA256SUMS.txt \
+            --prerelease --target "$GITHUB_SHA" --title "edge ($VERSION)" \
+            --notes "Rolling development build from \`$GITHUB_SHA\`. Verify downloads against SHA256SUMS.txt. Install guide: docs/RELEASING.md."
