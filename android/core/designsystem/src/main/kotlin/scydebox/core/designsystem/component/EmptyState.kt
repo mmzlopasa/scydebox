@@ -2,6 +2,7 @@ package scydebox.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -37,7 +38,7 @@ fun EmptyState(
             color = ScydeColors.TextSecondary,
         )
         if (actionLabel != null && actionIcon != null) {
-            DeckTile(actionLabel, actionIcon, Modifier.widthIn(min = 160.dp).height(ScydeSpacing.touchMin + 16.dp), onClick = onAction)
+            DeckTile(actionLabel, actionIcon, Modifier.width(ScydeSpacing.touchMin * 3).height(ScydeSpacing.touchMin + 16.dp), onClick = onAction)
         }
     }
 }
