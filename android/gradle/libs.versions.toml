@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 # CodeQL supports Kotlin < 2.4.30; do not raise past that until CodeQL catches up.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.15"
 composeBom = "2026.12.00"
 hilt = "2.61"
